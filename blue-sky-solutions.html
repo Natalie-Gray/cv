@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blue Sky Service Solutions — PBT for CoVE · RMIT</title>
+  <style>
+    /* ── Design tokens ── */
+    :root {
+      --navy:   #000054;
+      --navy80: rgba(0,0,84,0.8);
+      --red:    #E60028;
+      --white:  #FFFFFF;
+      --lgrey:  #F5F5F7;
+      --mgrey:  #6E6E73;
+      --dgrey:  #1D1D1F;
+      --card-shadow: 0 4px 24px rgba(0,0,84,.10);
+      --card-hover:  0 16px 48px rgba(0,0,84,.20);
+      --radius: 16px;
+      --font: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body { font-family: var(--font); color: var(--dgrey); background: var(--white); overflow-x: hidden; }
+
+    /* ── Progress bar ── */
+    #progress-bar {
+      position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+      background: var(--red); z-index: 300;
+      transition: width .1s linear;
+    }
+
+    /* ── Sticky nav ── */
+    .nav {
+      position: sticky; top: 0; z-index: 200;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(0,0,84,.08);
+    }
+    .nav__inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; align-items: center; gap: .25rem;
+      padding: 0 1.5rem; overflow-x: auto; scrollbar-width: none;
+    }
+    .nav__inner::-webkit-scrollbar { display: none; }
+    .nav__brand {
+      font-size: .7rem; font-weight: 700; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--navy);
+      white-space: nowrap; padding: 1rem 1rem 1rem 0;
+      border-right: 1px solid rgba(0,0,84,.15); margin-right: .5rem;
+    }
+    .nav__link {
+      display: block; padding: 1rem .75rem; font-size: .78rem; font-weight: 500;
+      color: var(--mgrey); text-decoration: none; white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      transition: color .2s, border-color .2s;
+    }
+    .nav__link:hover  { color: var(--navy); }
+    .nav__link.active { color: var(--red); border-bottom-color: var(--red); }
+
+    /* ── Section wrappers ── */
+    .section { padding: 7rem 1.5rem; }
+    .section--grey { background: var(--lgrey); }
+    .section--navy { background: var(--navy); color: var(--white); }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .section-tag {
+      display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--red); margin-bottom: 1rem;
+    }
+    .section-heading {
+      font-size: clamp(1.75rem,3.5vw,2.75rem); font-weight: 700;
+      line-height: 1.15; color: var(--navy); margin-bottom: 1rem;
+    }
+    .section-heading--white { color: var(--white); }
+    .section-sub {
+      font-size: 1.1rem; color: var(--mgrey); max-width: 680px;
+      line-height: 1.7; margin-bottom: 3rem;
+    }
+    .section-sub--white { color: rgba(255,255,255,.75); }
+
+    /* ── Scroll-reveal animations ── */
+    .reveal {
+      opacity: 0; transform: translateY(28px);
+      transition: opacity .65s ease, transform .65s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-d1 { transition-delay: .1s; }
+    .reveal-d2 { transition-delay: .2s; }
+    .reveal-d3 { transition-delay: .3s; }
+    .reveal-d4 { transition-delay: .4s; }
+
+    /* ── HERO ── */
+    #hero {
+      position: relative; min-height: 100vh; overflow: hidden;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center;
+      padding: 8rem 1.5rem 6rem;
+      background: var(--navy);
+    }
+    #hero::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg,#000054 0%,#00006e 30%,#1a0066 55%,#000038 80%,#000054 100%);
+      background-size: 400% 400%;
+      animation: gradShift 14s ease infinite;
+    }
+    @keyframes gradShift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    #hero-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+    }
+    .hero__content { position: relative; z-index: 2; max-width: 860px; }
+    .hero__eyebrow {
+      font-size: .8rem; font-weight: 700; letter-spacing: .18em;
+      text-transform: uppercase; color: var(--red);
+      margin-bottom: 1.25rem;
+      animation: fadeUp .9s ease .2s both;
+    }
+    .hero__headline {
+      font-size: clamp(2.8rem,7vw,5.5rem); font-weight: 800;
+      line-height: 1.05; color: var(--white); letter-spacing: -.02em;
+      margin-bottom: 1.25rem;
+      animation: fadeUp .9s ease .4s both;
+    }
+    .hero__headline span { color: var(--red); }
+    .hero__subtitle {
+      font-size: clamp(1.05rem,2.2vw,1.4rem); font-weight: 400;
+      color: rgba(255,255,255,.85); margin-bottom: 2rem;
+      animation: fadeUp .9s ease .6s both;
+    }
+    .hero__oneliner {
+      font-size: 1rem; color: rgba(255,255,255,.6); max-width: 600px;
+      margin: 0 auto 3rem; line-height: 1.75;
+      animation: fadeUp .9s ease .8s both;
+    }
+    .hero__scroll {
+      position: relative; z-index: 2;
+      animation: bounce 2.2s ease-in-out 1.4s infinite;
+      color: rgba(255,255,255,.4); font-size: 1.5rem; line-height: 1;
+    }
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(24px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    @keyframes bounce {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(8px); }
+    }
+
+    /* ── VISION ── */
+    .pillar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1.5rem;
+    }
+    .pillar-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 2.25rem 2rem;
+      box-shadow: var(--card-shadow);
+      transition: transform .3s ease, box-shadow .3s ease;
+      cursor: default;
+    }
+    .pillar-card:hover {
+      transform: translateY(-10px);
+      box-shadow: var(--card-hover);
+    }
+    .pillar-icon {
+      width: 52px; height: 52px;
+      background: var(--lgrey); border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 1.25rem;
+    }
+    .pillar-icon svg { width: 28px; height: 28px; fill: var(--navy); }
+    .pillar-card h3 { font-size: 1.05rem; font-weight: 700; color: var(--navy); margin-bottom: .6rem; }
+    .pillar-card p  { font-size: .9rem; color: var(--mgrey); line-height: 1.65; }
+
+    /* ── SERVICE CARDS (expandable) ── */
+    .service-list { display: flex; flex-direction: column; gap: 1rem; }
+    .service-card {
+      background: var(--white); border-radius: var(--radius);
+      box-shadow: var(--card-shadow); overflow: hidden;
+      border: 1.5px solid transparent;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .service-card.expanded { border-color: var(--navy); }
+    .service-card__header {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 1.4rem 1.75rem; cursor: pointer;
+      user-select: none;
+    }
+    .service-card__header:hover .service-card__title { color: var(--red); }
+    .service-num {
+      flex-shrink: 0; background: var(--navy); color: var(--white);
+      font-size: .72rem; font-weight: 700; letter-spacing: .06em;
+      padding: .3rem .7rem; border-radius: 20px;
+    }
+    .service-card__title {
+      flex: 1; font-size: 1rem; font-weight: 600;
+      color: var(--navy); transition: color .2s;
+    }
+    .service-toggle {
+      width: 28px; height: 28px; flex-shrink: 0;
+      border-radius: 50%; border: 1.5px solid var(--navy);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; color: var(--navy); line-height: 1;
+      transition: background .2s, color .2s, transform .3s;
+    }
+    .service-card.expanded .service-toggle {
+      background: var(--navy); color: var(--white); transform: rotate(45deg);
+    }
+    .service-card__body {
+      max-height: 0; overflow: hidden;
+      transition: max-height .45s cubic-bezier(.4,0,.2,1), padding .3s ease;
+      padding: 0 1.75rem;
+    }
+    .service-card.expanded .service-card__body {
+      max-height: 900px;
+      padding: 0 1.75rem 1.75rem;
+    }
+
+    /* Persona block */
+    .persona {
+      display: flex; align-items: flex-start; gap: 1rem;
+      background: var(--lgrey); border-radius: 12px;
+      padding: 1.25rem; margin-bottom: 1.5rem;
+    }
+    .persona-avatar {
+      flex-shrink: 0; width: 52px; height: 52px;
+      background: rgba(0,0,84,.12); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .persona-avatar svg { width: 28px; height: 28px; fill: var(--navy); }
+    .persona-meta { flex: 1; }
+    .persona-name { font-size: .95rem; font-weight: 700; color: var(--navy); display: block; }
+    .persona-role {
+      display: inline-block; font-size: .7rem; font-weight: 600;
+      letter-spacing: .07em; text-transform: uppercase;
+      background: var(--navy); color: var(--white);
+      padding: .2rem .6rem; border-radius: 20px; margin: .35rem 0 .65rem;
+    }
+    .persona-quote {
+      font-size: .9rem; color: var(--mgrey); line-height: 1.6;
+      border-left: 3px solid var(--red); padding-left: .85rem;
+      font-style: italic; margin: 0;
+    }
+
+    /* Solution / Outcome */
+    .detail-label {
+      font-size: .72rem; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--mgrey); margin-bottom: .6rem;
+    }
+    .detail-list {
+      list-style: none; display: flex; flex-direction: column; gap: .45rem;
+      margin-bottom: 1.25rem;
+    }
+    .detail-list li {
+      font-size: .92rem; color: var(--dgrey); line-height: 1.6;
+      display: flex; align-items: flex-start; gap: .6rem;
+    }
+    .detail-list li::before {
+      content: ''; flex-shrink: 0; width: 6px; height: 6px;
+      background: var(--navy); border-radius: 50%; margin-top: .58em;
+    }
+    .outcome-box {
+      background: #ecfdf5; border-left: 4px solid #16a34a;
+      border-radius: 8px; padding: 1rem 1.25rem;
+    }
+    .outcome-box p {
+      font-size: .92rem; color: #15803d; line-height: 1.6;
+      display: flex; align-items: flex-start; gap: .55rem;
+    }
+    .outcome-box p::before { content: '✓'; font-weight: 700; flex-shrink: 0; }
+
+    /* ── PHONE MOCKUP CALLOUT ── */
+    .phone-callout {
+      margin-top: 3.5rem;
+      background: var(--navy);
+      border-radius: 24px; padding: 3.5rem;
+      display: flex; align-items: center; gap: 3.5rem;
+    }
+    .phone-frame {
+      flex-shrink: 0; width: 190px;
+      background: #f0f0f5;
+      border: 8px solid #fff;
+      border-radius: 36px;
+      box-shadow: 0 0 0 2px var(--navy), 0 24px 60px rgba(0,0,0,.5);
+      overflow: hidden; position: relative;
+    }
+    .phone-notch {
+      height: 28px; background: #fff;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .phone-notch::after {
+      content: ''; width: 56px; height: 12px;
+      background: #e0e0e8; border-radius: 8px;
+    }
+    .phone-screen { padding: .75rem; display: flex; flex-direction: column; gap: .5rem; }
+    .phone-bubble {
+      background: #fff; border-radius: 10px;
+      padding: .65rem .75rem; box-shadow: 0 2px 8px rgba(0,0,84,.1);
+    }
+    .phone-bubble__label {
+      font-size: .58rem; font-weight: 700; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--navy); margin-bottom: .25rem;
+    }
+    .phone-bubble__text { font-size: .62rem; color: var(--mgrey); line-height: 1.5; }
+    .phone-bubble--action { background: var(--navy); }
+    .phone-bubble--action .phone-bubble__label { color: var(--red); }
+    .phone-bubble--action .phone-bubble__text { color: rgba(255,255,255,.8); }
+    .phone-callout__copy { flex: 1; }
+    .phone-callout__copy h3 {
+      font-size: 1.5rem; font-weight: 700; color: var(--white); margin-bottom: .75rem;
+    }
+    .phone-callout__copy p {
+      font-size: .95rem; color: rgba(255,255,255,.7); line-height: 1.7; margin-bottom: 1.25rem;
+    }
+    .phone-feature-list { list-style: none; display: flex; flex-direction: column; gap: .7rem; }
+    .phone-feature-list li {
+      display: flex; align-items: flex-start; gap: .75rem;
+      font-size: .9rem; color: rgba(255,255,255,.85); line-height: 1.6;
+    }
+    .phone-feature-list li::before {
+      content: ''; flex-shrink: 0; width: 20px; height: 20px;
+      background: var(--red); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .7rem; color: #fff; font-weight: 700;
+      margin-top: .05em;
+    }
+    .phone-feature-list li:nth-child(1)::before { content: '2.1'; font-size: .52rem; }
+    .phone-feature-list li:nth-child(2)::before { content: '2.2'; font-size: .52rem; }
+    .phone-feature-list li:nth-child(3)::before { content: '2.3'; font-size: .52rem; }
+
+    /* ── SPLIT PERSONA–SOLUTION (Toolkits / Chatbots) ── */
+    .persona-solution {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: start;
+    }
+    .solution-card {
+      background: var(--white); border-radius: var(--radius);
+      padding: 2rem; box-shadow: var(--card-shadow);
+    }
+    .solution-card h3 {
+      font-size: 1.1rem; font-weight: 700; color: var(--navy);
+      margin-bottom: 1rem; display: flex; align-items: center; gap: .6rem;
+    }
+    .cap-list { list-style: none; display: flex; flex-direction: column; gap: .7rem; }
+    .cap-list li {
+      display: flex; align-items: flex-start; gap: .75rem;
+      font-size: .92rem; color: var(--dgrey); line-height: 1.6;
+    }
+    .cap-icon {
+      flex-shrink: 0; width: 22px; height: 22px;
+      background: var(--lgrey); border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .8rem;
+    }
+
+    /* ── PRODUCT SUITE ── */
+    .flow-steps {
+      display: flex; align-items: stretch; gap: 0;
+      border-radius: var(--radius); overflow: hidden;
+      box-shadow: var(--card-shadow); margin-bottom: 3rem;
+    }
+    .flow-step {
+      flex: 1; background: var(--navy); color: var(--white);
+      padding: 2.25rem 2rem; position: relative;
+    }
+    .flow-step:not(:last-child)::after {
+      content: '→'; position: absolute; right: -18px; top: 50%;
+      transform: translateY(-50%); font-size: 1.75rem;
+      color: var(--red); z-index: 2; font-weight: 700;
+    }
+    .flow-step:not(:last-child) { margin-right: 20px; }
+    .flow-num {
+      font-size: 2.5rem; font-weight: 800; color: var(--red);
+      opacity: .6; line-height: 1; margin-bottom: .5rem;
+    }
+    .flow-step h3 { font-size: 1rem; font-weight: 700; margin-bottom: .5rem; }
+    .flow-step p  { font-size: .85rem; color: rgba(255,255,255,.65); line-height: 1.6; }
+
+    .table-wrap { overflow-x: auto; border-radius: var(--radius); box-shadow: var(--card-shadow); }
+    table { width: 100%; border-collapse: collapse; background: var(--white); }
+    thead th {
+      background: var(--navy); color: var(--white);
+      font-size: .82rem; font-weight: 600; letter-spacing: .05em;
+      padding: 1rem 1.25rem; text-align: left;
+    }
+    thead th:first-child { border-radius: var(--radius) 0 0 0; }
+    thead th:last-child  { border-radius: 0 var(--radius) 0 0; }
+    tbody tr:nth-child(even) { background: var(--lgrey); }
+    tbody td {
+      padding: .9rem 1.25rem; font-size: .88rem;
+      color: var(--dgrey); line-height: 1.55;
+      border-bottom: 1px solid rgba(0,0,84,.06);
+    }
+    tbody td:first-child { font-weight: 600; color: var(--navy); }
+    .badge {
+      display: inline-block; font-size: .72rem; font-weight: 600;
+      background: var(--lgrey); border-radius: 20px;
+      padding: .2rem .65rem; color: var(--mgrey);
+    }
+    .badge--team { background: rgba(0,0,84,.08); color: var(--navy); }
+
+    /* ── BENEFITS & NEXT STEPS ── */
+    .split-layout {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start;
+    }
+    .benefit-list { list-style: none; display: flex; flex-direction: column; gap: 1rem; }
+    .benefit-item {
+      display: flex; align-items: flex-start; gap: 1rem; font-size: .95rem;
+      color: var(--dgrey); line-height: 1.65;
+    }
+    .benefit-check {
+      flex-shrink: 0; width: 28px; height: 28px;
+      background: var(--red); border-radius: 50%;
+      color: #fff; font-size: .85rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      margin-top: .05rem;
+    }
+    .step-timeline { display: flex; flex-direction: column; gap: 0; }
+    .step-item { display: flex; gap: 1.25rem; }
+    .step-left { display: flex; flex-direction: column; align-items: center; }
+    .step-dot {
+      flex-shrink: 0; width: 34px; height: 34px;
+      background: var(--navy); color: var(--white);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: .82rem; font-weight: 700;
+    }
+    .step-line {
+      flex: 1; width: 2px; background: rgba(0,0,84,.12);
+      margin: 4px 0;
+    }
+    .step-item:last-child .step-line { display: none; }
+    .step-body { padding-bottom: 1.75rem; }
+    .step-body h4 { font-size: .95rem; font-weight: 700; color: var(--navy); margin-bottom: .3rem; }
+    .step-body p  { font-size: .88rem; color: var(--mgrey); line-height: 1.6; }
+
+    /* ── FOOTER ── */
+    .footer {
+      background: var(--navy); color: rgba(255,255,255,.5);
+      text-align: center; padding: 2.5rem 1.5rem;
+      font-size: .82rem;
+    }
+    .footer strong { color: var(--white); }
+
+    /* ── BACK TO TOP ── */
+    #back-to-top {
+      position: fixed; bottom: 2rem; right: 2rem; z-index: 150;
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--navy); color: var(--white);
+      border: none; cursor: pointer; font-size: 1.1rem;
+      box-shadow: 0 4px 16px rgba(0,0,84,.35);
+      opacity: 0; transform: translateY(12px);
+      transition: opacity .3s, transform .3s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #back-to-top.visible { opacity: 1; transform: translateY(0); }
+    #back-to-top:hover { background: var(--red); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .phone-callout { flex-direction: column; align-items: center; }
+      .phone-callout__copy { text-align: center; }
+    }
+    @media (max-width: 768px) {
+      .section { padding: 5rem 1.25rem; }
+      .persona-solution { grid-template-columns: 1fr; }
+      .split-layout { grid-template-columns: 1fr; gap: 3rem; }
+      .flow-steps { flex-direction: column; }
+      .flow-step:not(:last-child) { margin-right: 0; margin-bottom: 20px; }
+      .flow-step:not(:last-child)::after {
+        content: '↓'; right: 50%; bottom: -20px; top: unset;
+        transform: translateX(50%);
+      }
+      .pillar-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 500px) {
+      .pillar-grid { grid-template-columns: 1fr; }
+      .nav__link { font-size: .72rem; padding: .85rem .55rem; }
+    }
+
+    /* ── MOTION SAFETY ── */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal, .reveal.visible { opacity:1; transform:none; transition:none; }
+      #hero::before { animation: none; }
+      .hero__eyebrow,.hero__headline,.hero__subtitle,.hero__oneliner { animation:none; opacity:1; }
+      .hero__scroll { animation: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Progress bar -->
+<div id="progress-bar" role="progressbar" aria-label="Page scroll progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+
+<!-- Sticky nav -->
+<nav class="nav" aria-label="Main navigation">
+  <div class="nav__inner">
+    <span class="nav__brand">Blue Sky · PBT</span>
+    <a class="nav__link" href="#vision">The Vision</a>
+    <a class="nav__link" href="#ai-tools">AI Tools</a>
+    <a class="nav__link" href="#process-flows">Process Flows</a>
+    <a class="nav__link" href="#toolkits">Toolkits</a>
+    <a class="nav__link" href="#chatbots">Chatbots</a>
+    <a class="nav__link" href="#product-suite">Product Suite</a>
+    <a class="nav__link" href="#benefits">Benefits</a>
+    <a class="nav__link" href="#next-steps">Next Steps</a>
+  </div>
+</nav>
+
+<!-- ═══════════ HERO ═══════════ -->
+<section id="hero" aria-label="Hero">
+  <canvas id="hero-canvas" aria-hidden="true"></canvas>
+  <div class="hero__content">
+    <p class="hero__eyebrow">PBT · College of Vocational Education</p>
+    <h1 class="hero__headline">Blue Sky<br><span>Service</span> Solutions</h1>
+    <p class="hero__subtitle">From Workshop Ideas to a Standardised Product Suite</p>
+    <p class="hero__oneliner">Building standardised base products — each one shaped and configured to fit the unique needs of every team across CoVE — so the whole college moves forward together.</p>
+  </div>
+  <div class="hero__scroll" aria-hidden="true">↓</div>
+</section>
+
+<!-- ═══════════ THE VISION ═══════════ -->
+<section id="vision" class="section">
+  <div class="container">
+    <span class="section-tag reveal">Our Approach</span>
+    <h2 class="section-heading reveal">The Vision</h2>
+    <p class="section-sub reveal">Four interconnected pillars — each a standardised product customised per team — working together to transform how CoVE operates day to day.</p>
+    <div class="pillar-grid">
+      <!-- AI Powered Tools -->
+      <div class="pillar-card reveal reveal-d1">
+        <div class="pillar-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 0 2h-1v1a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7v-1H1a1 1 0 0 1 0-2h1a7 7 0 0 1 7-7h1V5.73A2 2 0 0 1 12 2zm-3 9a5 5 0 0 0-5 5v2a5 5 0 0 0 5 5h6a5 5 0 0 0 5-5v-2a5 5 0 0 0-5-5H9zm1 3a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm4 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/>
+          </svg>
+        </div>
+        <h3>AI Powered Tools</h3>
+        <p>Copilot and VAL integrated into everyday process tasks — from smart prioritisation to automated reporting and intelligent content reformatting.</p>
+      </div>
+      <!-- Automated Process Flows -->
+      <div class="pillar-card reveal reveal-d2">
+        <div class="pillar-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 6h16v2H4V6zm4-4h8v2H8V2zM2 10h20v2H2v-2zm2 4h3v2H4v-2zm5 0h8v2H9v-2zm10 0h1v2h-1v-2zM3 18h4v2H3v-2zm6 0h6v2H9v-2zm8 0h4v2h-4v-2z"/>
+          </svg>
+        </div>
+        <h3>Automated Process Flows</h3>
+        <p>Smart workflows with built-in triggers, approvals and escalations — ensuring every handover, task and approval reaches the right person at the right time.</p>
+      </div>
+      <!-- Interactive Toolkits -->
+      <div class="pillar-card reveal reveal-d3">
+        <div class="pillar-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8zM5 5v4h4V5H5zm10 0v4h4V5h-4zM5 15v4h4v-4H5zm10 0v4h4v-4h-4z"/>
+          </svg>
+        </div>
+        <h3>Interactive Toolkits</h3>
+        <p>Profile-aware self-service hubs tailored to role and team — giving staff the right guidance, templates and access without needing to ask.</p>
+      </div>
+      <!-- Team Knowledge Chatbots -->
+      <div class="pillar-card reveal reveal-d4">
+        <div class="pillar-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/>
+          </svg>
+        </div>
+        <h3>Team Knowledge Chatbots</h3>
+        <p>Chatbots populated with team-specific data, policies and guides — answering questions, surfacing documents and escalating what they can't resolve.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ AI POWERED TOOLS ═══════════ -->
+<section id="ai-tools" class="section section--grey">
+  <div class="container">
+    <span class="section-tag reveal">Pillar One</span>
+    <h2 class="section-heading reveal">AI Powered Tools</h2>
+    <p class="section-sub reveal">Copilot and VAL woven into daily work — not as add-ons, but as a consistent, configurable layer that every team uses in the way that suits them best. Click any service below to explore the detail.</p>
+
+    <div class="service-list">
+
+      <!-- 1.1 Smart Prioritisation -->
+      <div class="service-card reveal" tabindex="0" role="button" aria-expanded="false" onclick="toggleCard(this)" onkeydown="if(event.key==='Enter'||event.key===' ')toggleCard(this)">
+        <div class="service-card__header">
+          <span class="service-num">1.1</span>
+          <span class="service-card__title">Smart Prioritisation</span>
+          <span class="service-toggle" aria-hidden="true">+</span>
+        </div>
+        <div class="service-card__body">
+          <div class="persona">
+            <div class="persona-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+            </div>
+            <div class="persona-meta">
+              <span class="persona-name">David</span>
+              <span class="persona-role">Executive Officer</span>
+              <blockquote class="persona-quote">"I have no way of prioritising incoming work against existing work — I'm constantly juggling without a clear view of what matters most."</blockquote>
+            </div>
+          </div>
+          <p class="detail-label">The Solution</p>
+          <ul class="detail-list">
+            <li>AI-driven scoring engine with configurable work categories, weighting criteria and governance rules</li>
+            <li>Teams customise with their own priority categories, scoring weights and escalation thresholds</li>
+            <li>Real-time dashboard gives a ranked view of incoming and in-flight work</li>
+            <li>Governance rules ensure compliance and accountability are built in — not bolted on</li>
+          </ul>
+          <div class="outcome-box">
+            <p>Every team uses the same engine, but triages work reflecting their specific priorities — a shared platform, not a one-size-fits-all process.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.2 Autogenerated Documentation -->
+      <div class="service-card reveal" tabindex="0" role="button" aria-expanded="false" onclick="toggleCard(this)" onkeydown="if(event.key==='Enter'||event.key===' ')toggleCard(this)">
+        <div class="service-card__header">
+          <span class="service-num">1.2</span>
+          <span class="service-card__title">Autogenerated Documentation</span>
+          <span class="service-toggle" aria-hidden="true">+</span>
+        </div>
+        <div class="service-card__body">
+          <div class="persona">
+            <div class="persona-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+            </div>
+            <div class="persona-meta">
+              <span class="persona-name">Suzan</span>
+              <span class="persona-role">Process Owner</span>
+              <blockquote class="persona-quote">"I want to automate our manual processes, but we have no documented workflows — and the team simply doesn't have time or the capability to document everything to the required standard."</blockquote>
+            </div>
+          </div>
+          <p class="detail-label">The Solution</p>
+          <ul class="detail-list">
+            <li>Copilot and VAL draft standardised process guides, SOPs and templates from team inputs and conversations</li>
+            <li>Built-in quality checks validate drafts against RMIT standards before publishing</li>
+            <li>Guided prompts walk teams through capturing process steps, decisions and exceptions</li>
+            <li>Version control ensures documentation stays current as processes evolve</li>
+          </ul>
+          <div class="outcome-box">
+            <p>Teams capture institutional knowledge faster and reduce reliance on individuals — documentation becomes a byproduct of the work, not a separate burden.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.3 Improvement Identification -->
+      <div class="service-card reveal" tabindex="0" role="button" aria-expanded="false" onclick="toggleCard(this)" onkeydown="if(event.key==='Enter'||event.key===' ')toggleCard(this)">
+        <div class="service-card__header">
+          <span class="service-num">1.3</span>
+          <span class="service-card__title">Improvement Identification</span>
+          <span class="service-toggle" aria-hidden="true">+</span>
+        </div>
+        <div class="service-card__body">
+          <div class="persona">
+            <div class="persona-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+            </div>
+            <div class="persona-meta">
+              <span class="persona-name">Jeremy</span>
+              <span class="persona-role">Quality &amp; Compliance Officer</span>
+              <blockquote class="persona-quote">"The staff currency process takes far too long and always requires rework. I know there are improvement areas but I don't have the data or time to pinpoint them."</blockquote>
+            </div>
+          </div>
+          <p class="detail-label">The Solution</p>
+          <ul class="detail-list">
+            <li>AI analyses process data to surface workflow gaps, bottlenecks and recurring rework points</li>
+            <li>Actionable recommendations — not just observations — with suggested process changes and expected impact</li>
+            <li>Trend analysis tracks whether improvements have taken effect over time</li>
+            <li>Integrated with existing process logs and task data — no new manual data entry required</li>
+          </ul>
+          <div class="outcome-box">
+            <p>Teams shift from reactive problem-solving to proactive continuous improvement — identifying issues before they escalate, not after.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.4 Smart Content Reformatting -->
+      <div class="service-card reveal" tabindex="0" role="button" aria-expanded="false" onclick="toggleCard(this)" onkeydown="if(event.key==='Enter'||event.key===' ')toggleCard(this)">
+        <div class="service-card__header">
+          <span class="service-num">1.4</span>
+          <span class="service-card__title">Smart Content Reformatting</span>
+          <span class="service-toggle" aria-hidden="true">+</span>
+        </div>
+        <div class="service-card__body">
+          <div class="persona">
+            <div class="persona-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+            </div>
+            <div class="persona-meta">
+              <span class="persona-name">Steph</span>
+              <span class="persona-role">Executive Officer</span>
+              <blockquote class="persona-quote">"I manually review and rewrite content from various staff for comms, then manually generate emails from SharePoint. It's time-consuming and the quality is inconsistent."</blockquote>
+            </div>
+          </div>
+          <p class="detail-label">The Solution</p>
+          <ul class="detail-list">
+            <li>AI auto-formats raw content submitted by staff into standardised communication templates</li>
+            <li>Tone, quality and brand compliance checks run automatically before content is approved</li>
+            <li>Multi-channel output — email, SharePoint post, newsletter — generated from a single input</li>
+            <li>Approval workflow triggers automatically, routing to Steph only when AI confidence meets threshold</li>
+          </ul>
+          <div class="outcome-box">
+            <p>Less time formatting, consistent communications across the college — Steph shifts from editor to strategic communicator.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.5 Intelligent Reporting & Data Validation -->
+      <div class="service-card reveal" tabindex="0" role="button" aria-expanded="false" onclick="toggleCard(this)" onkeydown="if(event.key==='Enter'||event.key===' ')toggleCard(this)">
+        <div class="service-card__header">
+          <span class="service-num">1.5</span>
+          <span class="service-card__title">Intelligent Reporting &amp; Data Validation</span>
+          <span class="service-toggle" aria-hidden="true">+</span>
+        </div>
+        <div class="service-card__body">
+          <div class="persona">
+            <div class="persona-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+            </div>
+            <div class="persona-meta">
+              <span class="persona-name">Gary</span>
+              <span class="persona-role">Program Manager, Creative Industries</span>
+              <blockquote class="persona-quote">"I manually filter reports, export results, copy-paste into PowerPoint, then try to analyse trends — which is honestly outside my skillset. It takes hours and I'm never confident in the output."</blockquote>
+            </div>
+          </div>
+          <p class="detail-label">The Solution</p>
+          <ul class="detail-list">
+            <li>Automated report generation pulls from source data — no manual export or copy-paste required</li>
+            <li>AI cross-references datasets to surface anomalies and data quality issues proactively</li>
+            <li>Change notifications alert Gary when key metrics shift — so he doesn't need to check manually</li>
+            <li>Plain-English summary of trends and recommendations generated alongside the raw data</li>
+          </ul>
+          <div class="outcome-box">
+            <p>Proactive, insight-driven operations with confidence in data quality — Gary spends his time acting on insights, not producing them.</p>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /service-list -->
+  </div>
+</section>
+
+<!-- ═══════════ AUTOMATED PROCESS FLOWS ═══════════ -->
+<section id="process-flows" class="section">
+  <div class="container">
+    <span class="section-tag reveal">Pillar Two</span>
+    <h2 class="section-heading reveal">Automated Process Flows</h2>
+    <p class="section-sub reveal">Smart workflows that know who's responsible, what needs to happen next, and when to escalate — so nothing falls through the cracks and no one is left chasing.</p>
+
+    <div class="service-list">
+
+      <!-- 2.1 Handover Triggers -->
+      <div class="service-card reveal" tabindex="0" role="button" aria-expanded="false" onclick="toggleCard(this)" onkeydown="if(event.key==='Enter'||event.key===' ')toggleCard(this)">
+        <div class="service-card__header">
+          <span class="service-num">2.1</span>
+          <span class="service-card__title">Automatic Handover Triggers &amp; Task Assignment</span>
+          <span class="service-toggle" aria-hidden="true">+</span>
+        </div>
+        <div class="service-card__body">
+          <div class="persona">
+            <div class="persona-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+            </div>
+            <div class="persona-meta">
+              <span class="persona-name">Sarah</span>
+              <span class="persona-role">Planning &amp; Admissions</span>
+              <blockquote class="persona-quote">"I'm constantly chasing information because staff are away or send things via Teams instead of the shared inbox. And I keep receiving tasks that aren't even my responsibility."</blockquote>
+            </div>
+          </div>
+          <p class="detail-label">The Solution</p>
+          <ul class="detail-list">
+            <li>Process flows automatically identify which role is responsible for each task type — not which individual</li>
+            <li>Tasks routed via shared inbox or structured queue — not ad hoc Teams messages</li>
+            <li>Out-of-scope tasks automatically re-routed to the correct team with context preserved</li>
+            <li>Real-time status visibility so anyone on the team can see what's in progress</li>
+          </ul>
+          <div class="outcome-box">
+            <p>The right task reaches the right person every time — Sarah works her queue, not other people's queues.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2.2 Approval Chain Routing -->
+      <div class="service-card reveal" tabindex="0" role="button" aria-expanded="false" onclick="toggleCard(this)" onkeydown="if(event.key==='Enter'||event.key===' ')toggleCard(this)">
+        <div class="service-card__header">
+          <span class="service-num">2.2</span>
+          <span class="service-card__title">Approval Chain Routing</span>
+          <span class="service-toggle" aria-hidden="true">+</span>
+        </div>
+        <div class="service-card__body">
+          <div class="persona">
+            <div class="persona-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+            </div>
+            <div class="persona-meta">
+              <span class="persona-name">Alex</span>
+              <span class="persona-role">Operations</span>
+              <blockquote class="persona-quote">"Approvals are causing constant delays. Requests get lost in inboxes, or the approver is on leave and nobody redirects them. We lose days waiting."</blockquote>
+            </div>
+          </div>
+          <p class="detail-label">The Solution</p>
+          <ul class="detail-list">
+            <li>Requests automatically routed to the correct approver based on request type and value thresholds</li>
+            <li>If the primary approver is unavailable, the system redirects to the next-in-chain automatically</li>
+            <li>Escalation triggers activate if no action is taken within a defined SLA window</li>
+            <li>Full audit trail of every approval decision, redirect and escalation</li>
+          </ul>
+          <div class="outcome-box">
+            <p>Approvals happen on time, every time — no chasing, no lost requests, and full accountability maintained throughout.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2.3 Repetitive Tasks -->
+      <div class="service-card reveal" tabindex="0" role="button" aria-expanded="false" onclick="toggleCard(this)" onkeydown="if(event.key==='Enter'||event.key===' ')toggleCard(this)">
+        <div class="service-card__header">
+          <span class="service-num">2.3</span>
+          <span class="service-card__title">Automated Repetitive Manual Tasks</span>
+          <span class="service-toggle" aria-hidden="true">+</span>
+        </div>
+        <div class="service-card__body">
+          <div class="persona">
+            <div class="persona-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+            </div>
+            <div class="persona-meta">
+              <span class="persona-name">Team Member</span>
+              <span class="persona-role">Operations &amp; Admin</span>
+              <blockquote class="persona-quote">"I spend roughly three hours every week manually copying data from Excel into SharePoint. It's repetitive, error-prone, and it's not what I was hired to do."</blockquote>
+            </div>
+          </div>
+          <p class="detail-label">The Solution</p>
+          <ul class="detail-list">
+            <li>Routine, rules-based data tasks automated through standardised scripts and Power Automate flows</li>
+            <li>Validation checks run during transfer — flagging anomalies rather than copying errors silently</li>
+            <li>Scripts packaged as reusable components — other teams with similar tasks can adopt with minimal configuration</li>
+            <li>Estimated reclaimed time: 3+ hours per team member per week</li>
+          </ul>
+          <div class="outcome-box">
+            <p>Repetitive manual tasks disappear — staff reclaim hours every week for work that actually requires human judgement.</p>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /service-list -->
+
+    <!-- Phone Mockup Callout -->
+    <div class="phone-callout reveal">
+      <div class="phone-frame" aria-hidden="true">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="phone-bubble phone-bubble--action">
+            <div class="phone-bubble__label">New Task Assigned</div>
+            <div class="phone-bubble__text">Admissions handover triggered — Ref #2847 is ready for your action.</div>
+          </div>
+          <div class="phone-bubble">
+            <div class="phone-bubble__label">Approval Needed</div>
+            <div class="phone-bubble__text">Purchase request $4,200 from Operations — tap to approve or redirect.</div>
+          </div>
+          <div class="phone-bubble">
+            <div class="phone-bubble__label">Automation Complete ✓</div>
+            <div class="phone-bubble__text">Weekly data sync finished. 143 records transferred. 2 flagged for review.</div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-callout__copy">
+        <h3>Automated Workflow App</h3>
+        <p>A mobile companion that keeps every team member connected to the process flows — whether they're at their desk or on the move. All three sub-services, in one place.</p>
+        <ul class="phone-feature-list">
+          <li>App notifies when a task is triggered — all impacted roles can see live status at a glance</li>
+          <li>On-the-go approvals with one-tap approve or redirect — no need to open a laptop</li>
+          <li>Completion notifications and validation summaries so teams can trust the automation is working</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════ INTERACTIVE TOOLKITS ═══════════ -->
+<section id="toolkits" class="section section--grey">
+  <div class="container">
+    <span class="section-tag reveal">Pillar Three</span>
+    <h2 class="section-heading reveal">Interactive Toolkits</h2>
+    <p class="section-sub reveal">SSO-driven, profile-aware self-service hubs that give staff exactly what they need — without having to ask.</p>
+    <div class="persona-solution">
+      <div class="reveal">
+        <div class="persona" style="flex-direction:column;align-items:flex-start;">
+          <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem;">
+            <div class="persona-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+            </div>
+            <div>
+              <span class="persona-name">Lauren</span>
+              <span class="persona-role" style="display:block;margin:.25rem 0 0;">Learning Experience</span>
+            </div>
+          </div>
+          <blockquote class="persona-quote" style="width:100%;">"I want staff to be able to self-service — find the information they need without coming to me. All the information is already there, but nobody can find it or knows what applies to them."</blockquote>
+        </div>
+      </div>
+      <div class="reveal reveal-d1">
+        <div class="solution-card">
+          <h3>
+            <span style="font-size:1.3rem;">🗂️</span> Self-Service Hub Solution
+          </h3>
+          <ul class="cap-list">
+            <li><span class="cap-icon">🔐</span>SSO-driven login surfaces a personalised hub based on each staff member's role, team and permissions</li>
+            <li><span class="cap-icon">🌳</span>Guided decision trees walk staff through common scenarios — surfacing the right process, form or policy every time</li>
+            <li><span class="cap-icon">📋</span>Templates, SOPs and guides are role-filtered — staff only see what's relevant to them</li>
+            <li><span class="cap-icon">🔑</span>Automated access requests for resources that need approval — no email chains required</li>
+            <li><span class="cap-icon">🔄</span>Content stays current — updates flow from source systems, not manual maintenance</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ TEAM KNOWLEDGE CHATBOTS ═══════════ -->
+<section id="chatbots" class="section">
+  <div class="container">
+    <span class="section-tag reveal">Pillar Four</span>
+    <h2 class="section-heading reveal">Team Knowledge Chatbots</h2>
+    <p class="section-sub reveal">Intelligent assistants trained on team-specific data — answering questions, surfacing the right information, and escalating what they can't resolve.</p>
+    <div class="persona-solution">
+      <div class="reveal">
+        <div class="persona" style="flex-direction:column;align-items:flex-start;">
+          <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem;">
+            <div class="persona-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+            </div>
+            <div>
+              <span class="persona-name">Julia</span>
+              <span class="persona-role" style="display:block;margin:.25rem 0 0;">Associate Director, Student Lifecycle</span>
+            </div>
+          </div>
+          <blockquote class="persona-quote" style="width:100%;">"I want a chatbot that staff and students can use to access information about student lifecycle in plain language — without needing to know the technical system or who to ask."</blockquote>
+        </div>
+      </div>
+      <div class="reveal reveal-d1">
+        <div class="solution-card">
+          <h3>
+            <span style="font-size:1.3rem;">💬</span> Chatbot Capabilities
+          </h3>
+          <ul class="cap-list">
+            <li><span class="cap-icon">🤖</span>Copilot / VAL chatbots trained on team-specific processes, policies, FAQs and guides</li>
+            <li><span class="cap-icon">💡</span>Answers process questions in plain English — no system knowledge required from the user</li>
+            <li><span class="cap-icon">🗺️</span>Navigates users to the right place — the right form, person or team — when it can't answer directly</li>
+            <li><span class="cap-icon">📄</span>Surfaces relevant documentation and templates in context, without requiring a search</li>
+            <li><span class="cap-icon">🚨</span>Escalates unresolved queries to a human and logs knowledge gaps for continuous improvement</li>
+            <li><span class="cap-icon">🔒</span>Separate personas for staff-facing and customer-facing use — each with appropriate access boundaries</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ PRODUCT SUITE MODEL ═══════════ -->
+<section id="product-suite" class="section section--grey">
+  <div class="container">
+    <span class="section-tag reveal">How It Works</span>
+    <h2 class="section-heading reveal">The Standardised Product Suite Model</h2>
+    <p class="section-sub reveal">One base product. Multiple configurations. Every team gets a solution that feels built for them — because at the configuration layer, it was.</p>
+
+    <div class="flow-steps reveal">
+      <div class="flow-step">
+        <div class="flow-num">01</div>
+        <h3>Base Product Library</h3>
+        <p>Core logic, architecture and governance built once — robust, tested and ready to scale across the college.</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">02</div>
+        <h3>Team Discovery</h3>
+        <p>A structured workshop with each team to understand their work categories, priorities, data and pain points.</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">03</div>
+        <h3>Customised Deployment</h3>
+        <p>Configuration layer applied — work categories, routing rules, personas and content tailored per team. Deployed, tested, handed over.</p>
+      </div>
+    </div>
+
+    <h3 class="reveal" style="font-size:1.15rem;font-weight:700;color:var(--navy);margin-bottom:1.25rem;">How Base Components Adapt Per Team</h3>
+    <div class="table-wrap reveal">
+      <table>
+        <thead>
+          <tr>
+            <th>Component</th>
+            <th>Base Product</th>
+            <th>Program Admin</th>
+            <th>Student Services</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Work categories</td>
+            <td><span class="badge">Generic templates</span></td>
+            <td><span class="badge badge--team">Program delivery tasks</span></td>
+            <td><span class="badge badge--team">Student lifecycle events</span></td>
+          </tr>
+          <tr>
+            <td>Approval routing</td>
+            <td><span class="badge">Configurable chain</span></td>
+            <td><span class="badge badge--team">HoP → Associate Director</span></td>
+            <td><span class="badge badge--team">AD → Registry</span></td>
+          </tr>
+          <tr>
+            <td>Knowledge chatbot</td>
+            <td><span class="badge">Standard FAQ base</span></td>
+            <td><span class="badge badge--team">Program-specific SOPs</span></td>
+            <td><span class="badge badge--team">Admissions guides</span></td>
+          </tr>
+          <tr>
+            <td>Reporting focus</td>
+            <td><span class="badge">General metrics</span></td>
+            <td><span class="badge badge--team">Enrolment &amp; completion</span></td>
+            <td><span class="badge badge--team">Enquiry &amp; conversion</span></td>
+          </tr>
+          <tr>
+            <td>Trigger events</td>
+            <td><span class="badge">Custom rules engine</span></td>
+            <td><span class="badge badge--team">Census date, results release</span></td>
+            <td><span class="badge badge--team">Application milestones</span></td>
+          </tr>
+          <tr>
+            <td>Customisation scope</td>
+            <td><span class="badge">Core logic shared</span></td>
+            <td><span class="badge badge--team">Team config layer</span></td>
+            <td><span class="badge badge--team">Team config layer</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ BENEFITS ═══════════ -->
+<section id="benefits" class="section section--navy">
+  <div class="container">
+    <span class="section-tag reveal" style="color:var(--red);">The Case For Change</span>
+    <h2 class="section-heading section-heading--white reveal">Why This Matters</h2>
+    <p class="section-sub section-sub--white reveal">The Blue Sky suite isn't just about efficiency — it's about building a CoVE that works smarter, shares knowledge and stops solving the same problems twice.</p>
+    <ul class="benefit-list">
+      <li class="benefit-item reveal">
+        <span class="benefit-check" aria-hidden="true">✓</span>
+        <span><strong>Less manual work</strong> — repetitive, low-value tasks automated so staff focus on work that requires human judgement</span>
+      </li>
+      <li class="benefit-item reveal reveal-d1">
+        <span class="benefit-check" aria-hidden="true">✓</span>
+        <span><strong>Faster handovers</strong> — automated triggers and routing eliminate the gaps between team members and between teams</span>
+      </li>
+      <li class="benefit-item reveal reveal-d2">
+        <span class="benefit-check" aria-hidden="true">✓</span>
+        <span><strong>Consistent experience</strong> — every stakeholder interaction, communication and approval follows the same standard regardless of who handles it</span>
+      </li>
+      <li class="benefit-item reveal reveal-d3">
+        <span class="benefit-check" aria-hidden="true">✓</span>
+        <span><strong>Reduced knowledge reliance</strong> — institutional knowledge captured in documentation and chatbots, not locked inside individuals</span>
+      </li>
+      <li class="benefit-item reveal reveal-d4">
+        <span class="benefit-check" aria-hidden="true">✓</span>
+        <span><strong>Self-service access</strong> — staff find what they need themselves, reducing interruptions to the people who currently hold all the answers</span>
+      </li>
+      <li class="benefit-item reveal" style="transition-delay:.5s;">
+        <span class="benefit-check" aria-hidden="true">✓</span>
+        <span><strong>Better data quality</strong> — AI validation and anomaly detection means leadership makes decisions based on data they can trust</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════════ NEXT STEPS ═══════════ -->
+<section id="next-steps" class="section">
+  <div class="container">
+    <span class="section-tag reveal">The Path Forward</span>
+    <h2 class="section-heading reveal">Next Steps</h2>
+    <p class="section-sub reveal">A structured, low-risk approach to turning these designs into a working product suite — starting with the team where impact will be highest and learning will be fastest.</p>
+    <div class="step-timeline" style="max-width:640px;">
+      <div class="step-item reveal">
+        <div class="step-left">
+          <div class="step-dot">1</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <h4>Validate Designs with Stakeholders</h4>
+          <p>Present this proposal to key CoVE leaders and the personas identified. Confirm the problems resonate, adjust any assumptions, and agree on scope.</p>
+        </div>
+      </div>
+      <div class="step-item reveal reveal-d1">
+        <div class="step-left">
+          <div class="step-dot">2</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <h4>Prioritise with an Impact / Effort Matrix</h4>
+          <p>Map all proposed solutions against likely impact and implementation effort. Agree on the highest-value starting point for the pilot.</p>
+        </div>
+      </div>
+      <div class="step-item reveal reveal-d2">
+        <div class="step-left">
+          <div class="step-dot">3</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <h4>Select a Pilot Team</h4>
+          <p>Choose one team with a willing sponsor, a clear pain point and the appetite to co-design. Run a discovery workshop to configure the base products for their context.</p>
+        </div>
+      </div>
+      <div class="step-item reveal reveal-d3">
+        <div class="step-left">
+          <div class="step-dot">4</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <h4>Build, Test &amp; Iterate</h4>
+          <p>Deploy the configured products with the pilot team. Gather structured feedback. Iterate on both the product and the configuration process.</p>
+        </div>
+      </div>
+      <div class="step-item reveal reveal-d4">
+        <div class="step-left">
+          <div class="step-dot">5</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <h4>Rollout Across CoVE</h4>
+          <p>Use the pilot as a proven template. Apply the discovery-to-deployment model to each subsequent team — scaling what works, refining as we go.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <p><strong>Blue Sky Service Solutions</strong> &mdash; PBT for the College of Vocational Education, RMIT &mdash; Confidential</p>
+</footer>
+
+<!-- Back to top -->
+<button id="back-to-top" aria-label="Back to top" title="Back to top">↑</button>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ── Scroll progress bar ── */
+  var bar = document.getElementById('progress-bar');
+  function updateProgress() {
+    var scrolled = window.scrollY;
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var pct = max > 0 ? (scrolled / max) * 100 : 0;
+    bar.style.width = pct + '%';
+    bar.setAttribute('aria-valuenow', Math.round(pct));
+  }
+
+  /* ── Active nav link ── */
+  var navLinks = document.querySelectorAll('.nav__link');
+  var sections = Array.from(document.querySelectorAll('section[id]'));
+  function updateActiveNav() {
+    var scrollY = window.scrollY + 100;
+    var current = '';
+    sections.forEach(function (s) {
+      if (s.offsetTop <= scrollY) current = s.id;
+    });
+    navLinks.forEach(function (link) {
+      var href = link.getAttribute('href').replace('#', '');
+      link.classList.toggle('active', href === current);
+    });
+  }
+
+  /* ── Back to top ── */
+  var btt = document.getElementById('back-to-top');
+  function updateBtt() {
+    btt.classList.toggle('visible', window.scrollY > 400);
+  }
+  btt.addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  /* ── Combined scroll handler ── */
+  window.addEventListener('scroll', function () {
+    updateProgress();
+    updateActiveNav();
+    updateBtt();
+  }, { passive: true });
+  updateProgress();
+  updateActiveNav();
+
+  /* ── Smooth scroll for nav links ── */
+  navLinks.forEach(function (link) {
+    link.addEventListener('click', function (e) {
+      var href = link.getAttribute('href');
+      if (href && href.startsWith('#')) {
+        e.preventDefault();
+        var target = document.querySelector(href);
+        if (target) target.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  });
+
+  /* ── Intersection Observer for reveal animations ── */
+  var revealEls = document.querySelectorAll('.reveal');
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(function (el) { observer.observe(el); });
+
+  /* ── Expandable service cards ── */
+  window.toggleCard = function (card) {
+    var isOpen = card.classList.contains('expanded');
+    /* collapse all */
+    document.querySelectorAll('.service-card.expanded').forEach(function (c) {
+      c.classList.remove('expanded');
+      c.setAttribute('aria-expanded', 'false');
+      c.querySelector('.service-toggle').textContent = '+';
+    });
+    /* open clicked if it was closed */
+    if (!isOpen) {
+      card.classList.add('expanded');
+      card.setAttribute('aria-expanded', 'true');
+      card.querySelector('.service-toggle').textContent = '+';
+    }
+  };
+
+  /* ── Particle canvas ── */
+  var canvas = document.getElementById('hero-canvas');
+  var ctx = canvas.getContext('2d');
+  var particles = [];
+  var PARTICLE_COUNT = 55;
+
+  function resize() {
+    canvas.width  = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+  }
+
+  function Particle() {
+    this.reset();
+  }
+  Particle.prototype.reset = function () {
+    this.x    = Math.random() * canvas.width;
+    this.y    = Math.random() * canvas.height;
+    this.r    = Math.random() * 1.8 + 0.4;
+    this.vx   = (Math.random() - 0.5) * 0.35;
+    this.vy   = (Math.random() - 0.5) * 0.35;
+    this.alpha = Math.random() * 0.35 + 0.05;
+  };
+  Particle.prototype.update = function () {
+    this.x += this.vx;
+    this.y += this.vy;
+    if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) this.reset();
+  };
+
+  for (var i = 0; i < PARTICLE_COUNT; i++) particles.push(new Particle());
+
+  function drawParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    /* draw connecting lines */
+    for (var a = 0; a < particles.length; a++) {
+      for (var b = a + 1; b < particles.length; b++) {
+        var dx = particles[a].x - particles[b].x;
+        var dy = particles[a].y - particles[b].y;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 120) {
+          ctx.beginPath();
+          ctx.strokeStyle = 'rgba(255,255,255,' + (0.08 * (1 - dist / 120)) + ')';
+          ctx.lineWidth = 0.6;
+          ctx.moveTo(particles[a].x, particles[a].y);
+          ctx.lineTo(particles[b].x, particles[b].y);
+          ctx.stroke();
+        }
+      }
+    }
+    /* draw dots */
+    particles.forEach(function (p) {
+      p.update();
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,' + p.alpha + ')';
+      ctx.fill();
+    });
+    requestAnimationFrame(drawParticles);
+  }
+
+  window.addEventListener('resize', resize, { passive: true });
+  resize();
+  drawParticles();
+
+}());
+</script>
+</body>
+</html>
